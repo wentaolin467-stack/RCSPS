@@ -1,0 +1,6 @@
+# Reference environment: all five CLI --help entry points checked.
+# Not the original manuscript environment; verify full numerical runs before release.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+scikit-learn==1.8.0
