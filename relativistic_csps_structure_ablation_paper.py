@@ -6,8 +6,8 @@ The unused kappa=1 case, frozen-r modal diagnostics and step scans are removed;
 the full local-Jacobian experiment is in analyze_relativistic_csps_structure_paper.py.
 Outputs: assets/figure-03.pdf (representative), assets/figure-02.pdf (condition scan),
 assets/table-02.tex, plus PNG previews and original numerical/audit files.
-Usage: python relativistic_csps_structure_ablation_paper.py
-Replot: python relativistic_csps_structure_ablation_paper.py --replot-from OLD_RESULT_DIR
+Usage: python relativistic_csps_structure_ablation_paper_fig6_fixed.py
+Replot: python relativistic_csps_structure_ablation_paper_fig6_fixed.py --replot-from OLD_RESULT_DIR
 Legacy damping is retained: mu_article=sqrt(mu_damp).
 """
 
@@ -698,9 +698,11 @@ def plot_condition_sweep(paired_metrics, out_dir):
                       key=lambda p: float(next(m["kappa"] for m in paired_metrics if m["problem"] == p)))
     kappas = np.asarray([float(next(m["kappa"] for m in paired_metrics if m["problem"] == p)) for p in problems])
     fig, axes = plt.subplots(1, 3, figsize=(6.8, 3.05))
-    for variant in ("CSPS", "CSPS-NS"):
+    # Match the curve colors in the manuscript’s Figure 6.
+    for variant, curve_color in (("CSPS", "#0072B2"), ("CSPS-NS", "#D55E00")):
         rows = [next(m for m in paired_metrics if m["problem"] == p and m["variant"] == variant) for p in problems]
         style = _paper_style(variant)
+        style["color"] = curve_color
         for panel, threshold in enumerate(("K_gap_1e-08", "K_gap_1e-10")):
             reached = np.asarray([float(m[threshold]) if m.get(threshold) is not None else np.nan for m in rows])
             missing = ~np.isfinite(reached)
@@ -725,7 +727,7 @@ def plot_condition_sweep(paired_metrics, out_dir):
                                      (kappas[index], max(budget, 1)),
                                      xytext=(0, 7 if variant == "CSPS-NS" else -14),
                                      textcoords="offset points", ha="center",
-                                     fontsize=8, color=style["color"])
+                                     fontsize=8, color="black")
         momentum = np.asarray([m["max_momentum_norm"] for m in rows], dtype=float)
         axes[2].plot(kappas, np.maximum(momentum, KKT_FLOOR), label=VARIANT_LABELS[variant], **style)
     for index, ax in enumerate(axes):
